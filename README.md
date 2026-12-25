@@ -4,7 +4,7 @@
 
 A computer engineering hackathon project combining a CATIA hardware concept, simulated sensor data, and a full-stack retail management dashboard.
 
-[Hardware design](#hardware-design) · [System architecture](#system-architecture) · [Getting started](#getting-started) · [Tests](#tests)
+[Software demo](#software-demo) · [Hardware design](#hardware-design) · [System architecture](#system-architecture) · [Getting started](#getting-started) · [Tests](#tests)
 
 ![Smart Shelf CAD model — shelf interior, sensor positions, status lights and cart display](docs/images/smart-shelf-cad-front.webp)
 
@@ -25,6 +25,28 @@ Smart Shelf explores a faster, more accurate way to track products in automated 
 | **Discrepancy alerts** | Flags unmatched removals for review instead of assuming theft. |
 | **Assisted checkout** | Calculates cart totals and supports simulated checkout and returns. |
 | **Inventory insights** | Identifies low-stock and empty shelves, with a persistent SQL event log and CSV export. |
+
+## Software demo
+
+Screenshots from a local run of the working website, using sample products and sensor events in a fresh demo database. No live store or customer data is shown.
+
+### Dashboard and simulated checkout
+
+![Smart Shelf dashboard showing sensor readings, the customer cart, stock metrics and an unmatched removal alert](docs/images/smart-shelf-overview.jpg)
+
+*Dashboard with two confirmed cart items and a simulated discrepancy that requires review.*
+
+### Inventory management
+
+![Smart Shelf inventory view with product barcodes, shelf locations, quantities, prices and stock status](docs/images/smart-shelf-inventory.jpg)
+
+*Searchable shelf inventory with in-stock, low-stock and out-of-stock indicators.*
+
+### Sensor event history
+
+![Smart Shelf event log showing barcode verification, confirmed product removals, weight changes and an unmatched removal](docs/images/smart-shelf-event-log.jpg)
+
+*Persistent event log demonstrating barcode correlation, sensor readings and review alerts.*
 
 ## Hardware design
 
@@ -110,7 +132,7 @@ db/
   schema.ts             SQL schema
 drizzle/                Database migration
 docs/
-  images/               Original CAD concept screenshots
+  images/               CAD concept and software demo screenshots
 worker/                 Cloudflare Worker entry point
 tests/                  Business logic tests
 .github/workflows/      Continuous integration
