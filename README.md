@@ -1,47 +1,86 @@
 # Smart Shelf System
 
-An independent computer engineering prototype for automated retail inventory, sensor-driven product tracking, and assisted checkout.
+**Sensor-driven inventory tracking and assisted checkout**
 
-## Overview
+A computer engineering hackathon project combining a CATIA hardware concept, simulated sensor data, and a full-stack retail management dashboard.
 
-Smart Shelf models a Raspberry Pi 4-based retail shelf using weight, touch, ultrasonic, and barcode inputs. The interactive web dashboard correlates product scans and shelf changes, tracks inventory, and maintains a virtual customer cart. Unmatched removals generate review alerts rather than automatically billing a customer.
+[Hardware design](#hardware-design) · [System architecture](#system-architecture) · [Getting started](#getting-started) · [Tests](#tests)
 
-**Project status:** Working software prototype with simulated hardware. Physical GPIO integration and real payments are not implemented.
+![Smart Shelf CAD model — shelf interior, sensor positions, status lights and cart display](docs/images/smart-shelf-cad-front.webp)
 
-## Features
+*CATIA concept — front isometric view.*
 
-- Interactive shelf and sensor simulator
-- Barcode-to-product matching and stock updates
-- Customer cart, returns, and simulated checkout
-- Low-stock and empty-shelf indicators
-- Discrepancy alerts and review workflow
-- Persistent SQL event history and CSV export
+> **Project status:** CAD concept and working software prototype. Physical Raspberry Pi GPIO integration and real payment processing are planned, not implemented.
+
+## Project overview
+
+Smart Shelf explores a faster, more accurate way to track products in automated retail environments. The proposed Raspberry Pi controller combines sensor readings with barcode scans to distinguish normal purchases, returns, restocking, and inventory discrepancies. A web dashboard keeps the shelf inventory, customer cart, and event history in sync.
+
+### What the software prototype demonstrates
+
+| Feature | Function |
+| --- | --- |
+| **Smart inventory** | Tracks simulated product removals, returns and restocking in real time. |
+| **Barcode matching** | Associates a scanned product with the correct shelf and customer cart. |
+| **Discrepancy alerts** | Flags unmatched removals for review instead of assuming theft. |
+| **Assisted checkout** | Calculates cart totals and supports simulated checkout and returns. |
+| **Inventory insights** | Identifies low-stock and empty shelves, with a persistent SQL event log and CSV export. |
+
+## Hardware design
+
+The original CAD concept illustrates the proposed shelf enclosure, product sensing positions, overhead ultrasonic sensor, status LEDs, cart display and side electronics assembly.
+
+![Smart Shelf CAD model — side view of enclosure and electronics assembly](docs/images/smart-shelf-cad-side.webp)
+
+*CATIA concept — side isometric view showing the electronics mounting and front control panel.*
+
+### Proposed components
+
+| Component | Purpose |
+| --- | --- |
+| Raspberry Pi 4 Model B | Central controller and sensor-data processing |
+| Load cell + HX711 amplifier | Measures changes in shelf weight |
+| Touch sensor | Confirms physical interactions with items |
+| HC-SR04 ultrasonic sensor | Checks product presence and empty slots |
+| USB or serial barcode scanner | Associates products with the virtual cart |
+| LCD / touchscreen | Displays cart items, totals and warnings |
+| Green, yellow and red LEDs | Communicates normal operation, pending action and discrepancies |
+
+### Expected shelf behavior
+
+- **Green:** A valid barcode scan matches a product removal; update the inventory and cart.
+- **Yellow:** A scan or sensor reading is pending confirmation, or a shelf needs restocking.
+- **Red:** An unmatched removal requires review; do not automatically charge the customer.
+- **Return or restock:** Increasing weight updates the corresponding inventory and cart state.
 
 ## System architecture
 
 ```mermaid
-flowchart TD
-    S["Sensor inputs (simulated)"] --> P["Shelf logic / Raspberry Pi concept"]
+flowchart LR
+    S["Weight · Touch · Ultrasonic · Barcode"] --> P["Raspberry Pi 4 concept"]
     P --> A["TypeScript API"]
-    A <--> D["D1 SQLite-compatible database"]
-    A --> U["React inventory dashboard"]
-    A --> C["Cart display and LED indicators"]
+    A <--> D[("SQL database")]
+    A --> U["React dashboard"]
+    A --> C["Cart display · LED status"]
 ```
+
+The current software simulates the Raspberry Pi and sensor layer. The API stores product records and event history in a SQL database, derives inventory and cart state, and sends updates to the dashboard. Currency is represented in integer cents and sensor weights in grams.
 
 | Layer | Technology |
 | --- | --- |
-| Dashboard | React, TypeScript, CSS |
-| API | TypeScript, Vinext / Cloudflare Workers |
-| Data | SQL, D1, Drizzle schema |
-| Target hardware | Raspberry Pi 4, load cell + HX711, touch sensor, HC-SR04, barcode scanner |
+| Frontend | React · TypeScript · CSS |
+| Backend | TypeScript · Vinext · Cloudflare Workers |
+| Database | D1 (SQLite-compatible) · Drizzle ORM |
+| Hardware concept | CATIA · Raspberry Pi 4 · GPIO sensors |
+| Quality checks | Node.js tests · TypeScript · GitHub Actions |
 
-Currency uses integer cents; sensor weights use grams. Product records and append-only sensor events are stored in SQL, and inventory and cart state are derived from the recorded events.
+## Getting started
 
-## Run locally
-
-Install Node.js 24 LTS and Git. Open a terminal inside the project folder.
+**Prerequisites:** Git and Node.js 24 LTS.
 
 ```bash
+git clone https://github.com/dragoclandestine-code/smart-shelf.git
+cd smart-shelf
 npm run install:ci
 npm run build
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_tearful_doctor_octopus.sql
@@ -52,11 +91,11 @@ Open the localhost address printed by Wrangler. The database migration only need
 
 ### Try the demo
 
-1. Choose a shelf and scan its product barcode.
-2. Remove the product to update the inventory and cart.
-3. Return the product to reverse the cart charge, or complete a simulated checkout.
-4. Try an unscanned removal to see a review alert. Return the item or mark the discrepancy reviewed.
-5. Restock products and export the event log.
+1. Select a shelf and scan the product barcode.
+2. Simulate removing the product; verify the inventory and cart update.
+3. Return the product to reverse the charge, or complete a simulated checkout.
+4. Remove an item without scanning to trigger a review alert.
+5. Restock the shelf and export the event history.
 
 ## Project structure
 
@@ -70,9 +109,11 @@ lib/
 db/
   schema.ts             SQL schema
 drizzle/                Database migration
+docs/
+  images/               Original CAD concept screenshots
 worker/                 Cloudflare Worker entry point
 tests/                  Business logic tests
-.github/workflows/      CI checks
+.github/workflows/      Continuous integration
 ```
 
 ## Tests
@@ -82,15 +123,15 @@ node --test tests/shelf.test.mjs
 npx tsc --noEmit
 ```
 
-GitHub Actions is configured to install dependencies, run these checks and build the project.
+GitHub Actions is configured to install dependencies, run these checks, and build the project.
 
 ## Roadmap
 
-- Connect and calibrate physical sensors with Raspberry Pi
-- Add an authenticated hardware gateway
-- Add multi-customer sessions and sensor failure handling
-- Add deployment configuration for an independently owned Cloudflare account
+- [ ] Connect and calibrate physical GPIO sensors on a Raspberry Pi.
+- [ ] Add an authenticated hardware-to-API gateway.
+- [ ] Introduce multi-customer sessions and sensor failure handling.
+- [ ] Set up an independently managed production deployment.
 
-## Important limitations
+---
 
-This is a demonstration using sample data. It does not process payments, monitor a real retail store, or infer intent from sensor readings. The exported source contains no credentials or live database records. This repository is not affiliated with any retailer. Physical sensor integration is a planned extension, not a completed feature.
+**Scope:** Independent educational prototype using sample data. The CAD concept represents the proposed hardware, not a validated physical build. The software does not process real payments or monitor a real retail store. Sensor discrepancies do not establish intent. This project is not affiliated with any retailer.
