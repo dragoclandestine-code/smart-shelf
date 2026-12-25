@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "smart-shelf-system",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-05-15",
+  "compatibility_flags": ["nodejs_compat"],
+  // Placeholder ID is for local development. Do not deploy until a real D1
+  // database and an authentication layer have been configured.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "smart-shelf-db",
+      "database_id": "00000000-0000-4000-8000-000000000000"
+    }
+  ]
+}

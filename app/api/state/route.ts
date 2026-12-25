@@ -9,12 +9,13 @@ async function load(session:string){
  const products=p.results as Product[]; const events=e.results as Event[];
  return {products,state:replay(products,events)};
 }
-function session(req:Request){return req.headers.get("oai-authenticated-user-id")||"private-demo";}
-export async function GET(req:Request){try{return json(await load(session(req)))}catch(e){console.error(e);return json({error:"Database unavailable. Please retry."},503)}}
+// This standalone demo uses one local session. Add authentication before multi-user deployment.
+const DEMO_SESSION = "local-demo";
+export async function GET(){try{return json(await load(DEMO_SESSION))}catch(e){console.error(e);return json({error:"Database unavailable. Please retry."},503)}}
 export async function POST(req:Request){
  try{
  const body=await req.json() as {action:Action,productId?:string,barcode?:string,version:number};
- const sid=session(req), {products,state}=await load(sid);
+ const sid=DEMO_SESSION, {products,state}=await load(sid);
  if(body.version!==state.version)return json({error:"Another update was saved. Please try again.",products,state},409);
  const p=products.find(p=>body.barcode?p.barcode===body.barcode:p.id===body.productId);
  const error=validate(body.action,p,state); if(error)return json({error,products,state},400);

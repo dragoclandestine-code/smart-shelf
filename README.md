@@ -103,13 +103,13 @@ The current software simulates the Raspberry Pi and sensor layer. The API stores
 ```bash
 git clone https://github.com/dragoclandestine-code/smart-shelf.git
 cd smart-shelf
-npm run install:ci
+npm ci
 npm run build
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_tearful_doctor_octopus.sql
+npm run db:init
 npm start
 ```
 
-Open the localhost address printed by Wrangler. The database migration only needs to be applied once for a new local database.
+Open the localhost address printed by Wrangler. The database migration only needs to be applied once for a new local database. This standalone version uses a single local demo session; configure authentication and an owned D1 database before a public deployment.
 
 ### Try the demo
 
@@ -134,6 +134,7 @@ drizzle/                Database migration
 docs/
   images/               CAD concept and software demo screenshots
 worker/                 Cloudflare Worker entry point
+wrangler.jsonc          Local D1 database configuration
 tests/                  Business logic tests
 .github/workflows/      Continuous integration
 ```
@@ -141,8 +142,8 @@ tests/                  Business logic tests
 ## Tests
 
 ```bash
-node --test tests/shelf.test.mjs
-npx tsc --noEmit
+npm test
+npm run typecheck
 ```
 
 GitHub Actions is configured to install dependencies, run these checks, and build the project.
@@ -152,7 +153,7 @@ GitHub Actions is configured to install dependencies, run these checks, and buil
 - [ ] Connect and calibrate physical GPIO sensors on a Raspberry Pi.
 - [ ] Add an authenticated hardware-to-API gateway.
 - [ ] Introduce multi-customer sessions and sensor failure handling.
-- [ ] Set up an independently managed production deployment.
+- [ ] Configure secure authentication and a production Cloudflare D1 deployment.
 
 ---
 
